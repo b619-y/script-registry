@@ -24,7 +24,7 @@ Script Registry 自动追踪每次 AI 生成的文件，记录：
 ### 安装
 
 ```bash
-git clone https://github.com/你的用户名/script-registry.git
+git clone https://github.com/<your-username>/script-registry.git
 cd script-registry
 
 # 无需安装依赖，纯 Python 标准库
@@ -35,6 +35,18 @@ python3 sr.py stats
 
 ```bash
 ln -sf $(pwd)/sr.py ~/.local/bin/sr
+```
+
+### 配置（可选）
+
+通过环境变量自定义路径：
+
+```bash
+# 数据库位置（默认：sr.py 同目录下的 registry.db）
+export SR_DB=/path/to/registry.db
+
+# Claude Code session log 目录（默认：自动检测 ~/.claude/projects/ 下最近活跃的项目）
+export SR_SESSION_DIR=~/.claude/projects/-Users-you-YourProject
 ```
 
 ### 导入历史对话中的文件
@@ -90,7 +102,7 @@ sr stats                   # 统计信息
   "hooks": [
     {
       "type": "command",
-      "command": "~/Downloads/script-registry/hooks/post-tool-register.sh"
+      "command": "/path/to/script-registry/hooks/post-tool-register.sh"
     }
   ]
 }
@@ -106,23 +118,23 @@ $ sr search "训练"
 找到 3 个匹配:
 
   [148] ✓ step12_train.py  (python)
-      路径: /data-pipeline/scripts/step12_train.py
+      路径: /my-project/scripts/train.py
       时间: 2026-03-27T22:05:24
       意图: 开始写训练脚本 作为step12
-      会话: 69d5438c-519...
-      相似: step12_1_train.py (65%)
+      会话: 69d5438c...
+      相似: train_v2.py (65%)
 
-  [149] ✓ step12_train.py  (python)
-      路径: /data-pipeline/scripts/step12_train.py
+  [149] ✓ train.py  (python)
+      路径: /my-project/scripts/train.py
       时间: 2026-03-27T22:10:02
       意图: 看看远程电脑的配置 能并行的话可以并行 注意给cpu留20%余量
-      会话: 69d5438c-519...
+      会话: 69d5438c...
 
-  [86] ✗ fast_train_monitor.sh  (bash)
-      路径: /tmp/fast_train_monitor.sh
+  [86] ✗ monitor.sh  (bash)
+      路径: /tmp/monitor.sh
       时间: 2026-03-26T09:31:53
-      意图: 检查远程训练进度
-      会话: 0435a60b-2ee...
+      意图: 帮我搞个窗口方便监控训练进度
+      会话: 0435a60b...
 ```
 
 对比两个版本：
@@ -131,18 +143,17 @@ $ sr search "训练"
 $ sr diff 148 149
 
 === 对比 ===
-  A: [148] step12_train.py  (2026-03-27)
-  B: [149] step12_train.py  (2026-03-27)
+  A: [148] train.py  (2026-03-27)
+  B: [149] train.py  (2026-03-27)
 
 ── 意图对比 ──
-  A 意图: 开始写训练脚本 作为step12
-  B 意图: 看看远程电脑的配置 能并行的话可以并行 注意给cpu留20%余量
+  A 意图: 开始写训练脚本
+  B 意图: 能并行的话可以并行 注意给cpu留20%余量
 
 ── 代码相似度: 82% ──
-  - 9 个基础模型 + Optuna 调参
-  + 7 个基础模型 + Optuna 调参
-  + 并行配置：48 核 × 80% = 38 可用核
-  + 10 数据集并行 × 每模型 n_jobs=3
+  - max_workers = 1
+  + max_workers = 10
+  + # 并行配置：48 核 × 80% = 38 可用核
 ```
 
 **一眼就知道**：B 版本是加了并行配置，因为你说了"能并行的话可以并行"。

@@ -10,7 +10,8 @@ description: 用 SQLite+FTS5 管理 Claude 生成的脚本/文件，以用户意
 ## CLI 位置
 
 ```bash
-python3 ~/Downloads/script-registry/sr.py <command>
+sr <command>
+# 或: python3 /path/to/script-registry/sr.py <command>
 ```
 
 ## 常用命令
@@ -69,4 +70,4 @@ sr import-history             # 从历史 session 重新导入
 
 ## 数据库位置
 
-`~/Downloads/script-registry/registry.db` — SQLite 单文件，约 10 MB
+`<script-registry>/registry.db` — SQLite 单文件，可通过 `SR_DB` 环境变量自定义路径

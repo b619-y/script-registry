@@ -56,7 +56,7 @@ session: abc123         13KB Python
 
 **scripts_fts** — FTS5 全文索引
 索引字段：name, user_message, purpose, diff_summary, content_snippet
-tokenizer: unicode61（支持中英文混合搜索）
+tokenizer: trigram case_sensitive 0（支持中英文子串匹配）
 
 ## CLI 接口
 
@@ -85,7 +85,7 @@ sr stats                          # 统计信息
 
 ## 历史导入
 
-扫描 `/Users/b/.claude/projects/-Users-b-Downloads/*.jsonl`：
+扫描 `~/.claude/projects/<project-dir>/*.jsonl`（自动检测最近活跃的项目目录）：
 1. 解析每个 session log
 2. 提取所有 `type=user` 消息和 `type=assistant` 中的 Write 工具调用
 3. 对每个 Write(.py/.sh/.js/.ts)，关联最近的 user message
@@ -105,10 +105,12 @@ sr stats                          # 统计信息
 ## 文件布局
 
 ```
-/Users/b/Downloads/script-registry/
+script-registry/
 ├── sr.py               # CLI 主程序（单文件）
-├── registry.db         # SQLite 数据库
+├── registry.db         # SQLite 数据库（gitignore）
 ├── SKILL.md            # Claude Code skill
+├── hooks/
+│   └── post-tool-register.sh  # 自动注册 Hook
 └── docs/
     └── design.md       # 本文档
 ```

@@ -12,8 +12,30 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent / "registry.db"
-SESSION_LOG_DIR = Path.home() / ".claude" / "projects" / "-Users-b-Downloads"
+def _detect_session_dir() -> Path:
+    """自动检测 Claude Code session log 目录。
+
+    Claude Code 将 session log 存储在 ~/.claude/projects/ 下，
+    子目录名为工作目录路径（/ 替换为 -）。自动选择最近活跃的项目目录。
+    """
+    projects_dir = Path.home() / ".claude" / "projects"
+    if not projects_dir.exists():
+        return projects_dir
+    # 找最近修改的项目目录（含 .jsonl 文件的）
+    candidates = []
+    for d in projects_dir.iterdir():
+        if d.is_dir() and any(d.glob("*.jsonl")):
+            latest = max(f.stat().st_mtime for f in d.glob("*.jsonl"))
+            candidates.append((latest, d))
+    if candidates:
+        candidates.sort(reverse=True)
+        return candidates[0][1]
+    return projects_dir
+
+
+# ── 配置（均可通过环境变量覆盖） ────────────────────────────────────────────
+DB_PATH = Path(os.environ.get("SR_DB", str(Path(__file__).resolve().parent / "registry.db")))
+SESSION_LOG_DIR = Path(os.environ.get("SR_SESSION_DIR", "")) if os.environ.get("SR_SESSION_DIR") else _detect_session_dir()
 # 脚本类
 SCRIPT_EXTENSIONS = {".py", ".sh", ".js", ".ts", ".jsx", ".tsx"}
 # 文档/报告类
